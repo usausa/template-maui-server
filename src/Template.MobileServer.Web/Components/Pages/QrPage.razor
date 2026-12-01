@@ -29,7 +29,7 @@
             <MudText Typo="Typo.subtitle1">設定値(Setting テーブル)</MudText>
             <MudSpacer />
             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" OnClick="ReloadAsync">再読込</MudButton>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="@(!IsDirty)">保存</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync" Disabled="@(!CanSave)">保存</MudButton>
         </MudStack>
         <MudSimpleTable Dense="true" Hover="true" Class="setting-table">
             <thead>

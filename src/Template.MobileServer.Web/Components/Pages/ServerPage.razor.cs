@@ -61,18 +61,21 @@ public sealed partial class ServerPage
     // Initialize
     //--------------------------------------------------------------------------------
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync()
     {
         NotificationBus.Received += OnNotificationReceived;
         CircuitTracker.Changed += OnCircuitChanged;
         circuitCount = CircuitTracker.Count;
 
-        featureEnabled = await FeatureManager.IsEnabledAsync(FeatureFlags.CustomOption);
+        return LoadAsync(async () =>
+        {
+            featureEnabled = await FeatureManager.IsEnabledAsync(FeatureFlags.CustomOption);
 
-        serverTime = ViewHelper.FormatTimestamp(TimeProvider.GetLocalNow().DateTime);
-        storageUsage = MakeStorageUsage();
-        dataCount = await DataService.CountAsync(null);
-        deviceCount = DeviceRegistry.Count;
+            serverTime = ViewHelper.FormatTimestamp(TimeProvider.GetLocalNow().DateTime);
+            storageUsage = MakeStorageUsage();
+            dataCount = await DataService.CountAsync(null, CancellationToken);
+            deviceCount = DeviceRegistry.Count;
+        });
     }
 
     protected override void Dispose(bool disposing)

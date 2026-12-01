@@ -16,6 +16,9 @@ internal static partial class Log
     [LoggerMessage(Level = LogLevel.Warning, Message = "Telemetry rejected. service=[{service}], device=[{device}], items=[{items}]")]
     public static partial void WarnTelemetryRejected(this ILogger logger, string service, string device, int items);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Telemetry request invalid. reason=[{reason}]")]
+    public static partial void WarnTelemetryRequestInvalid(this ILogger logger, string reason);
+
     [LoggerMessage(Level = LogLevel.Debug, Message = "Telemetry of disabled device. service=[{service}], device=[{device}], items=[{items}]")]
     public static partial void DebugTelemetryDisabled(this ILogger logger, string service, string device, int items);
 

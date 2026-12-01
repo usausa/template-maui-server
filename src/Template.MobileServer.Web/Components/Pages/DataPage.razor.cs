@@ -76,68 +76,81 @@ public sealed partial class DataPage
     // Action
     //--------------------------------------------------------------------------------
 
-    private async Task AddAsync()
-    {
-        var entity = await DialogService.ShowEditDialog("データ追加", null);
-        if (entity is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var entity = await DialogService.ShowEditDialog("データ追加", null);
+            if (entity is null)
+            {
+                return;
+            }
 
-        if (await DataService.InsertAsync(entity) == DataWriteStatus.Success)
-        {
-            Snackbar.AddSuccess("追加しました。");
-            await grid.ReloadServerData();
-        }
-        else
-        {
-            Snackbar.AddError("名前が重複しています。");
-        }
-    }
+            await WriteAsync(
+                async () =>
+                {
+                    if (await DataService.InsertAsync(entity) == DataWriteStatus.Success)
+                    {
+                        Snackbar.AddSuccess("追加しました。");
+                    }
+                    else
+                    {
+                        Snackbar.AddError("名前が重複しています。");
+                    }
+                },
+                grid.ReloadServerData);
+        });
 
-    private async Task EditAsync(DataEntity entity)
-    {
-        var edited = await DialogService.ShowEditDialog("データ編集", entity);
-        if (edited is null)
+    private Task EditAsync(DataEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var edited = await DialogService.ShowEditDialog("データ編集", entity);
+            if (edited is null)
+            {
+                return;
+            }
 
-        var result = await DataService.UpdateAsync(edited);
-        switch (result)
-        {
-            case DataWriteStatus.Success:
-                Snackbar.AddSuccess("更新しました。");
-                await grid.ReloadServerData();
-                break;
-            case DataWriteStatus.NotFound:
-                Snackbar.AddError("対象が存在しません。");
-                await grid.ReloadServerData();
-                break;
-            default:
-                Snackbar.AddError("名前が重複しています。");
-                break;
-        }
-    }
+            await WriteAsync(
+                async () =>
+                {
+                    var result = await DataService.UpdateAsync(edited);
+                    switch (result)
+                    {
+                        case DataWriteStatus.Success:
+                            Snackbar.AddSuccess("更新しました。");
+                            break;
+                        case DataWriteStatus.NotFound:
+                            Snackbar.AddError("対象が存在しません。");
+                            break;
+                        default:
+                            Snackbar.AddError("名前が重複しています。");
+                            break;
+                    }
+                },
+                grid.ReloadServerData);
+        });
 
-    private async Task DeleteAsync(DataEntity entity)
-    {
-        if (!await DialogService.ShowConfirm("データ削除", $"{entity.Name} を削除してよろしいですか？"))
+    private Task DeleteAsync(DataEntity entity) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (!await DialogService.ShowConfirm("データ削除", $"{entity.Name} を削除してよろしいですか？"))
+            {
+                return;
+            }
 
-        if (await DataService.DeleteAsync(entity.Id) == DataWriteStatus.Success)
-        {
-            Snackbar.AddSuccess("削除しました。");
-        }
-        else
-        {
-            Snackbar.AddError("対象が存在しません。");
-        }
-
-        await grid.ReloadServerData();
-    }
+            await WriteAsync(
+                async () =>
+                {
+                    if (await DataService.DeleteAsync(entity.Id) == DataWriteStatus.Success)
+                    {
+                        Snackbar.AddSuccess("削除しました。");
+                    }
+                    else
+                    {
+                        Snackbar.AddError("対象が存在しません。");
+                    }
+                },
+                grid.ReloadServerData);
+        });
 
     //--------------------------------------------------------------------------------
     // Format

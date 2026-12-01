@@ -48,6 +48,8 @@ public sealed partial class QrPage
 
     private bool IsDirty => items.Any(static x => x.IsDirty);
 
+    private bool CanSave => !IsBusy && IsDirty;
+
     //--------------------------------------------------------------------------------
     // Property
     //--------------------------------------------------------------------------------
@@ -87,28 +89,30 @@ public sealed partial class QrPage
     // Setting
     //--------------------------------------------------------------------------------
 
-    private async Task ReloadAsync()
-    {
-        var entities = await SettingService.QueryAllAsync();
-        var values = entities.ToDictionary(static x => x.Key, static x => x.Value, StringComparer.Ordinal);
-        foreach (var item in items)
+    private Task ReloadAsync() =>
+        LoadAsync(async () =>
         {
-            item.Load(values.GetValueOrDefault(item.Key, string.Empty));
-        }
+            var entities = await SettingService.QueryAllAsync(CancellationToken);
+            var values = entities.ToDictionary(static x => x.Key, static x => x.Value, StringComparer.Ordinal);
+            foreach (var item in items)
+            {
+                item.Load(values.GetValueOrDefault(item.Key, string.Empty));
+            }
 
-        Update();
-    }
+            Update();
+        });
 
-    private async Task SaveAsync()
-    {
-        foreach (var item in items.Where(static x => x.IsDirty))
+    private Task SaveAsync() =>
+        RunAsync(() => WriteAsync(async () =>
         {
-            await SettingService.UpdateAsync(item.Key, item.Value);
-            item.Load(item.Value?.Trim() ?? string.Empty);
-        }
+            foreach (var item in items.Where(static x => x.IsDirty))
+            {
+                await SettingService.UpdateAsync(item.Key, item.Value);
+                item.Load(item.Value?.Trim() ?? string.Empty);
+            }
 
-        Snackbar.AddSuccess("設定を保存しました。");
-    }
+            Snackbar.AddSuccess("設定を保存しました。");
+        }));
 
     //--------------------------------------------------------------------------------
     // Qr

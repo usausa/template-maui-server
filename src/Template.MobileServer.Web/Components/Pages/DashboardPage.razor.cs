@@ -88,7 +88,7 @@ public sealed partial class DashboardPage
 
     private bool HasErrors => errors.Length > 0;
 
-    private bool CanSendAll => enabledCount > 0;
+    private bool CanSendAll => !Busy && (enabledCount > 0);
 
     private string StateSummary => $"受信中 {receivingCount}・途絶 {stoppedCount}・受信なし {noDataCount}";
 
@@ -158,44 +158,46 @@ public sealed partial class DashboardPage
     // Action
     //--------------------------------------------------------------------------------
 
-    private async Task AddAsync()
-    {
-        var device = await DialogService.ShowDeviceEditDialog("端末の追加", null);
-        if (device is null)
+    private Task AddAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var device = await DialogService.ShowDeviceEditDialog("端末の追加", null);
+            if (device is null)
+            {
+                return;
+            }
 
-        if (await Registry.AddAsync(device) == DataWriteStatus.Success)
+            if (await Registry.AddAsync(device) == DataWriteStatus.Success)
+            {
+                Snackbar.AddSuccess("追加しました。");
+                Load();
+            }
+            else
+            {
+                Snackbar.AddError("端末 ID が重複しています。");
+            }
+        });
+
+    private Task EditAsync(TelemetryDeviceSummary summary) =>
+        RunAsync(async () =>
         {
-            Snackbar.AddSuccess("追加しました。");
+            var device = await DialogService.ShowDeviceEditDialog("端末の編集", summary.Device);
+            if (device is null)
+            {
+                return;
+            }
+
+            if (await Registry.UpdateAsync(device) == DataWriteStatus.Success)
+            {
+                Snackbar.AddSuccess("更新しました。");
+            }
+            else
+            {
+                Snackbar.AddError("対象が存在しません。");
+            }
+
             Load();
-        }
-        else
-        {
-            Snackbar.AddError("端末 ID が重複しています。");
-        }
-    }
-
-    private async Task EditAsync(TelemetryDeviceSummary summary)
-    {
-        var device = await DialogService.ShowDeviceEditDialog("端末の編集", summary.Device);
-        if (device is null)
-        {
-            return;
-        }
-
-        if (await Registry.UpdateAsync(device) == DataWriteStatus.Success)
-        {
-            Snackbar.AddSuccess("更新しました。");
-        }
-        else
-        {
-            Snackbar.AddError("対象が存在しません。");
-        }
-
-        Load();
-    }
+        });
 
     private void OpenLogs(TelemetryErrorEntry error)
     {
@@ -203,65 +205,68 @@ public sealed partial class DashboardPage
         Navigation.NavigateTo(TelemetryLinks.Logs(error.TerminalId, TelemetryRange.Covering(elapsed), TelemetryLogLevel.Error));
     }
 
-    private async Task DeleteAsync(TelemetryDeviceSummary summary)
-    {
-        var device = summary.Device;
-        if (!await DialogService.ShowConfirm("端末の削除", $"{device.Name} ({device.TerminalId}) の登録とテレメトリを削除してよろしいですか？送信を続けている端末は、次の受信で登録し直されます。"))
+    private Task DeleteAsync(TelemetryDeviceSummary summary) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var device = summary.Device;
+            if (!await DialogService.ShowConfirm("端末の削除", $"{device.Name} ({device.TerminalId}) の登録とテレメトリを削除してよろしいですか？送信を続けている端末は、次の受信で登録し直されます。"))
+            {
+                return;
+            }
 
-        if (await Registry.DeleteAsync(device.TerminalId) == DataWriteStatus.Success)
-        {
-            Snackbar.AddSuccess("削除しました。");
-        }
-        else
-        {
-            Snackbar.AddError("対象が存在しません。");
-        }
+            if (await Registry.DeleteAsync(device.TerminalId) == DataWriteStatus.Success)
+            {
+                Snackbar.AddSuccess("削除しました。");
+            }
+            else
+            {
+                Snackbar.AddError("対象が存在しません。");
+            }
 
-        Load();
-    }
+            Load();
+        });
 
-    private async Task SendAsync(TelemetryDeviceSummary summary)
-    {
-        if (await DialogService.ShowPushSendDialog($"{summary.Device.Name} へ通知") is not { } content)
+    private Task SendAsync(TelemetryDeviceSummary summary) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (await DialogService.ShowPushSendDialog($"{summary.Device.Name} へ通知") is not { } content)
+            {
+                return;
+            }
 
-        var messages = await Notifier.SendAsync(summary.Device.TerminalId, content.Title, content.Body);
-        if (messages.Count > 0)
-        {
-            Snackbar.AddSuccess("送信しました。");
-        }
-        else
-        {
-            Snackbar.AddError("送信先の端末がありません。");
-        }
+            var messages = await Notifier.SendAsync(summary.Device.TerminalId, content.Title, content.Body);
+            if (messages.Count > 0)
+            {
+                Snackbar.AddSuccess("送信しました。");
+            }
+            else
+            {
+                Snackbar.AddError("送信先の端末がありません。");
+            }
 
-        await LoadPendingAsync();
-    }
+            await LoadPendingAsync();
+        });
 
-    private async Task SendAllAsync()
-    {
-        if (await DialogService.ShowPushSendDialog("全端末へ通知") is not { } content)
+    private Task SendAllAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (await DialogService.ShowPushSendDialog("全端末へ通知") is not { } content)
+            {
+                return;
+            }
 
-        var messages = await Notifier.SendAsync(null, content.Title, content.Body);
-        if (messages.Count > 0)
-        {
-            Snackbar.AddSuccess($"{messages.Count} 台へ送信しました。");
-        }
-        else
-        {
-            Snackbar.AddError("送信先の端末がありません。");
-        }
+            var messages = await Notifier.SendAsync(null, content.Title, content.Body);
+            if (messages.Count > 0)
+            {
+                Snackbar.AddSuccess($"{messages.Count} 台へ送信しました。");
+            }
+            else
+            {
+                Snackbar.AddError("送信先の端末がありません。");
+            }
 
-        await LoadPendingAsync();
-    }
+            await LoadPendingAsync();
+        });
 
     //--------------------------------------------------------------------------------
     // Load
@@ -312,6 +317,8 @@ public sealed partial class DashboardPage
     private Color StateColor(TelemetryDeviceSummary device) => ViewHelper.StateColor(Registry.GetState(device));
 
     private Variant StateVariant(TelemetryDeviceSummary device) => ViewHelper.StateVariant(Registry.GetState(device));
+
+    private bool CanSend(TelemetryDeviceSummary device) => !Busy && device.Device.IsEnabled;
 
     private static string TelemetryLink(TelemetryDeviceSummary device) => TelemetryLinks.Device(device.Device.TerminalId);
 

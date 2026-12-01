@@ -49,6 +49,6 @@
     <MudTextField @bind-Value="title" Label="タイトル" Immediate="true" />
     <MudTextField @bind-Value="body" Label="本文" Immediate="true" Lines="3" />
     <div>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Send" Class="send-button" OnClick="SendAsync" Disabled="NoDevices">送信</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Send" Class="send-button" OnClick="SendAsync" Disabled="@(!CanSend)">送信</MudButton>
     </div>
 </MudStack>

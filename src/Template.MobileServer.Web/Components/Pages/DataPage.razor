@@ -13,7 +13,7 @@
                   Class="search-field" />
     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Search" OnClick="SearchAsync">検索</MudButton>
     <MudSpacer />
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddAsync">追加</MudButton>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Disabled="IsBusy" OnClick="AddAsync">追加</MudButton>
 </MudStack>
 
 <MudDataGrid @ref="grid" T="DataEntity" ServerData="LoadServerData" SortMode="SortMode.Single" Dense="true">
@@ -26,8 +26,8 @@
         </PropertyColumn>
         <TemplateColumn Title="操作" CellClass="w-120" Sortable="false">
             <CellTemplate>
-                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="() => EditAsync(context.Item)" />
-                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeleteAsync(context.Item)" />
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Disabled="IsBusy" OnClick="() => EditAsync(context.Item)" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" Disabled="IsBusy" OnClick="() => DeleteAsync(context.Item)" />
             </CellTemplate>
         </TemplateColumn>
     </Columns>

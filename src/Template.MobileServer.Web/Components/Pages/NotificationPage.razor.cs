@@ -14,6 +14,8 @@ public sealed partial class NotificationPage
 
     private bool NoDevices => devices.Count == 0;
 
+    private bool CanSend => !Busy && !NoDevices;
+
     private string target = AllTargets;
 
     private string title = "お知らせ";
@@ -76,28 +78,29 @@ public sealed partial class NotificationPage
     // Action
     //--------------------------------------------------------------------------------
 
-    private async Task SendAsync()
-    {
-        var notifyTitle = title.Trim();
-        var notifyBody = body.Trim();
-        if (notifyTitle.Length == 0)
+    private Task SendAsync() =>
+        RunAsync(async () =>
         {
-            Snackbar.AddWarning("タイトルを入力してください");
-            return;
-        }
+            var notifyTitle = title.Trim();
+            var notifyBody = body.Trim();
+            if (notifyTitle.Length == 0)
+            {
+                Snackbar.AddWarning("タイトルを入力してください");
+                return;
+            }
 
-        if (target == AllTargets)
-        {
-            await Notifier.NotifyAllAsync(notifyTitle, notifyBody);
-        }
-        else
-        {
-            await Notifier.NotifyAsync(target, notifyTitle, notifyBody);
-        }
+            if (target == AllTargets)
+            {
+                await Notifier.NotifyAllAsync(notifyTitle, notifyBody);
+            }
+            else
+            {
+                await Notifier.NotifyAsync(target, notifyTitle, notifyBody);
+            }
 
-        Snackbar.AddInfo("送信しました");
-        body = string.Empty;
-    }
+            Snackbar.AddInfo("送信しました");
+            body = string.Empty;
+        });
 
     private void Disconnect(DeviceEntry device)
     {

@@ -65,7 +65,7 @@
                   Class="search-field" />
     <MudSpacer />
     <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Send" Class="send-all-button" Disabled="@(!CanSendAll)" OnClick="SendAllAsync">全端末へ通知</MudButton>
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="add-button" OnClick="AddAsync">追加</MudButton>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="add-button" Disabled="Busy" OnClick="AddAsync">追加</MudButton>
 </MudStack>
 
 <MudSimpleTable Dense="true" Hover="true" Class="dashboard-table mb-6">
@@ -112,9 +112,9 @@
                     <td class="text-right"><CountBadge Count="device.CrashCount" BadgeColor="Color.Error" /></td>
                     <td class="text-right pending-cell"><CountBadge Count="PendingCount(device)" BadgeColor="Color.Info" /></td>
                     <td>
-                        <MudIconButton Icon="@Icons.Material.Filled.Send" Size="Size.Small" Color="Color.Primary" Class="send-button" Disabled="@(!device.Device.IsEnabled)" OnClick="() => SendAsync(device)" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Class="edit-button" OnClick="() => EditAsync(device)" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" Class="delete-button" OnClick="() => DeleteAsync(device)" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Send" Size="Size.Small" Color="Color.Primary" Class="send-button" Disabled="@(!CanSend(device))" OnClick="() => SendAsync(device)" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Class="edit-button" Disabled="Busy" OnClick="() => EditAsync(device)" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" Class="delete-button" Disabled="Busy" OnClick="() => DeleteAsync(device)" />
                     </td>
                 </tr>
             </ItemTemplate>

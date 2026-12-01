@@ -63,7 +63,6 @@ public static class ApplicationExtensions
     private const string AlivenessEndpointPath = "/alive";
 
     private const string OtlpPathPrefix = "/opentelemetry.proto.collector.";
-    private const string OtlpHttpPathPrefix = "/v1";
 
     private const string SchemaPath = "Assets/Data/Schema.sql";
 
@@ -268,6 +267,7 @@ public static class ApplicationExtensions
             };
         });
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+        builder.Services.AddExceptionHandler<OtlpExceptionHandler>();
 
         return builder;
     }
@@ -283,9 +283,15 @@ public static class ApplicationExtensions
                 b.UseStatusCodePages();
             });
 
+        // OTLP: google.rpc.Status
+        app.UseWhen(
+            static context => context.Request.Path.StartsWithSegments(OtlpHttpEndpoints.PathPrefix, StringComparison.OrdinalIgnoreCase),
+            static b => b.UseExceptionHandler());
+
         // Page: error page and not found page
         app.UseWhen(
-            static context => !context.Request.Path.StartsWithSegments(ApiRoutes.Prefix, StringComparison.OrdinalIgnoreCase),
+            static context => !context.Request.Path.StartsWithSegments(ApiRoutes.Prefix, StringComparison.OrdinalIgnoreCase) &&
+                              !context.Request.Path.StartsWithSegments(OtlpHttpEndpoints.PathPrefix, StringComparison.OrdinalIgnoreCase),
             static b =>
             {
                 b.UseExceptionHandler("/error", createScopeForErrors: true);
@@ -581,7 +587,7 @@ public static class ApplicationExtensions
                                        !path.StartsWithSegments("/_blazor", StringComparison.OrdinalIgnoreCase) &&
                                        !path.StartsWithSegments("/_framework", StringComparison.OrdinalIgnoreCase) &&
                                        !(path.Value?.StartsWith(OtlpPathPrefix, StringComparison.Ordinal) ?? false) &&
-                                       !path.StartsWithSegments(OtlpHttpPathPrefix, StringComparison.OrdinalIgnoreCase);
+                                       !path.StartsWithSegments(OtlpHttpEndpoints.PathPrefix, StringComparison.OrdinalIgnoreCase);
                             };
                         })
                         .AddHttpClientInstrumentation()

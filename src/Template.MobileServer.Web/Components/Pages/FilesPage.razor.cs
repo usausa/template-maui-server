@@ -19,8 +19,6 @@ public sealed partial class FilesPage
 
     private string currentPath = string.Empty;
 
-    private bool loading;
-
     private bool uploading;
 
     private int progress;
@@ -104,104 +102,110 @@ public sealed partial class FilesPage
     // Action
     //--------------------------------------------------------------------------------
 
-    private async Task LoadAsync()
-    {
-        loading = true;
-        try
+    private Task LoadAsync() =>
+        LoadAsync(async () =>
         {
-            if (await Storage.DirectoryExistsAsync(currentPath))
+            try
             {
-                var list = await Storage.ListEntriesAsync(currentPath);
-                entries = list
-                    .OrderByDescending(static x => x.IsDirectory)
-                    .ThenBy(static x => x.Name, StringComparer.OrdinalIgnoreCase)
-                    .ToList();
+                if (await Storage.DirectoryExistsAsync(currentPath, CancellationToken))
+                {
+                    var list = await Storage.ListEntriesAsync(currentPath, CancellationToken);
+                    entries = list
+                        .OrderByDescending(static x => x.IsDirectory)
+                        .ThenBy(static x => x.Name, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                }
+                else
+                {
+                    entries = [];
+                    Snackbar.AddError("ディレクトリが存在しません。");
+                }
             }
-            else
+            catch (StorageException)
             {
                 entries = [];
-                Snackbar.AddError("ディレクトリが存在しません。");
+                Snackbar.AddError("不正なパスです。");
             }
-        }
-        catch (StorageException)
-        {
-            entries = [];
-            Snackbar.AddError("不正なパスです。");
-        }
-        finally
-        {
-            loading = false;
-        }
-    }
+        });
 
-    private async Task CreateDirectoryAsync()
-    {
-        var name = await DialogService.ShowInputDialog("フォルダ作成", "フォルダ名");
-        if (name is null)
+    private Task CreateDirectoryAsync() =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            var name = await DialogService.ShowInputDialog("フォルダ作成", "フォルダ名");
+            if (name is null)
+            {
+                return;
+            }
 
-        try
-        {
-            await Storage.CreateDirectoryAsync(MakeItemPath(name));
-            Snackbar.AddSuccess($"{name} を作成しました。");
-        }
-        catch (StorageException)
-        {
-            Snackbar.AddError("不正なフォルダ名です。");
-        }
-        catch (IOException)
-        {
-            Snackbar.AddError("フォルダの作成に失敗しました。");
-        }
+            await WriteAsync(
+                async () =>
+                {
+                    try
+                    {
+                        await Storage.CreateDirectoryAsync(MakeItemPath(name));
+                        Snackbar.AddSuccess($"{name} を作成しました。");
+                    }
+                    catch (StorageException)
+                    {
+                        Snackbar.AddError("不正なフォルダ名です。");
+                    }
+                    catch (IOException)
+                    {
+                        Snackbar.AddError("フォルダの作成に失敗しました。");
+                    }
+                },
+                LoadAsync);
+        });
 
-        await LoadAsync();
-    }
-
-    private async Task UploadAsync(IBrowserFile? file)
-    {
-        if (file is null)
+    private Task UploadAsync(IBrowserFile? file) =>
+        RunAsync(async () =>
         {
-            return;
-        }
+            if (file is null)
+            {
+                return;
+            }
 
-        uploading = true;
-        progress = 0;
-        try
+            uploading = true;
+            progress = 0;
+            try
+            {
+                var fileName = System.IO.Path.GetFileName(file.Name);
+                await using var browser = file.OpenReadStream(MaxFileSize);
+                await using var progressStream = new ReadProgressStream(browser, file.Size, OnProgress);
+                await Storage.WriteAsync(MakeItemPath(fileName), progressStream);
+
+                Snackbar.AddSuccess($"{fileName} をアップロードしました。");
+            }
+            catch (IOException)
+            {
+                Snackbar.AddError("アップロードに失敗しました。");
+            }
+            finally
+            {
+                uploading = false;
+            }
+
+            await LoadAsync();
+        });
+
+    private Task DeleteAsync(StorageEntry entry) =>
+        RunAsync(async () =>
         {
-            var fileName = System.IO.Path.GetFileName(file.Name);
-            await using var browser = file.OpenReadStream(MaxFileSize);
-            await using var progressStream = new ReadProgressStream(browser, file.Size, OnProgress);
-            await Storage.WriteAsync(MakeItemPath(fileName), progressStream);
+            var caption = entry.IsDirectory ? "フォルダ削除" : "ファイル削除";
+            var message = entry.IsDirectory
+                ? $"{entry.Name} を配下も含めて削除してよろしいですか？"
+                : $"{entry.Name} を削除してよろしいですか？";
+            if (!await DialogService.ShowConfirm(caption, message))
+            {
+                return;
+            }
 
-            Snackbar.AddSuccess($"{fileName} をアップロードしました。");
-        }
-        catch (IOException)
-        {
-            Snackbar.AddError("アップロードに失敗しました。");
-        }
-        finally
-        {
-            uploading = false;
-        }
-
-        await LoadAsync();
-    }
-
-    private async Task DeleteAsync(StorageEntry entry)
-    {
-        var caption = entry.IsDirectory ? "フォルダ削除" : "ファイル削除";
-        var message = entry.IsDirectory
-            ? $"{entry.Name} を配下も含めて削除してよろしいですか？"
-            : $"{entry.Name} を削除してよろしいですか？";
-        if (!await DialogService.ShowConfirm(caption, message))
-        {
-            return;
-        }
-
-        await Storage.DeleteAsync(MakeItemPath(entry.Name));
-        Snackbar.AddSuccess("削除しました。");
-        await LoadAsync();
-    }
+            await WriteAsync(
+                async () =>
+                {
+                    await Storage.DeleteAsync(MakeItemPath(entry.Name));
+                    Snackbar.AddSuccess("削除しました。");
+                },
+                LoadAsync);
+        });
 }

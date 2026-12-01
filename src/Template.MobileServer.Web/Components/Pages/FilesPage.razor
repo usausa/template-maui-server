@@ -9,10 +9,10 @@
 
 <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
     <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync">更新</MudButton>
-    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.CreateNewFolder" OnClick="CreateDirectoryAsync">フォルダ作成</MudButton>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.CreateNewFolder" Disabled="IsBusy" OnClick="CreateDirectoryAsync">フォルダ作成</MudButton>
     <MudFileUpload T="IBrowserFile" FilesChanged="UploadAsync" Accept="*">
         <CustomContent>
-            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" OnClick="@context.OpenFilePickerAsync">アップロード</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Upload" Disabled="IsBusy" OnClick="@context.OpenFilePickerAsync">アップロード</MudButton>
         </CustomContent>
     </MudFileUpload>
 </MudStack>
@@ -21,7 +21,7 @@
     <MudProgressLinear Value="progress" Color="Color.Primary" Class="upload-progress mb-4" />
 </Condition>
 
-<MudTable Items="entries" Dense="true" Hover="true" Loading="loading" Class="files-table">
+<MudTable Items="entries" Dense="true" Hover="true" Loading="IsLoading" Class="files-table">
     <HeaderContent>
         <MudTh Class="w-48"></MudTh>
         <MudTh>名前</MudTh>
@@ -47,7 +47,7 @@
             <Condition Value="@(!context.IsDirectory)">
                 <MudIconButton Icon="@Icons.Material.Filled.Download" Size="Size.Small" Href="@MakeDownloadUrl(context.Name)" />
             </Condition>
-            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="() => DeleteAsync(context)" />
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" Disabled="IsBusy" OnClick="() => DeleteAsync(context)" />
         </MudTd>
     </RowTemplate>
 </MudTable>
