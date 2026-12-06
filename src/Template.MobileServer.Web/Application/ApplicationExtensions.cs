@@ -561,6 +561,21 @@ public static class ApplicationExtensions
                         {
                             config.Host = prometheusEndpoint.Host;
                             config.Port = prometheusEndpoint.Port;
+
+                            if (prometheusEndpoint.Host is "0.0.0.0")
+                            {
+                                config.ConfigureHttpListener = static (_, listener) =>
+                                {
+                                    var prefixes = listener.Prefixes.ToArray();
+                                    listener.Prefixes.Clear();
+
+                                    foreach (var prefix in prefixes)
+                                    {
+                                        var uri = new Uri(prefix);
+                                        listener.Prefixes.Add($"http://+:{uri.Port}{uri.PathAndQuery}");
+                                    }
+                                };
+                            }
                         });
                     }
                 });
