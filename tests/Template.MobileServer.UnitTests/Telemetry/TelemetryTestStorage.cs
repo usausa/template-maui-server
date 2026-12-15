@@ -54,7 +54,7 @@ public sealed class TelemetryTestStorage : IDisposable
         services.AddLogging();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IDbProvider>(new DelegateDbProvider(() => new SqliteConnection(connectionString)));
-        services.AddSingleton<IDialect>(new DelegateDialect(static _ => false, static x => Regex.Replace(x, @"[%_\\]", @"\$0")));
+        services.AddSingleton<IDialect>(new DelegateDialect(static _ => false, static _ => false, static x => Regex.Replace(x, @"[%_\\]", @"\$0")));
         services.AddDataAccessors(typeof(TelemetryAccessor).Assembly);
         services.AddSingleton<IShardDbProvider>(new SqliteShardDbProvider(new SqliteShardDbProviderOption { Root = Root, CacheSize = 256 }));
         services.AddSingleton<ApplicationServiceContextProvider>();

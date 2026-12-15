@@ -8,17 +8,19 @@
     <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
     <PackageReference Include="Grpc.StatusProto" Version="2.85.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <!-- Transitive pin: GHSA-jhxf-6qff-p2jg -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="11.0.1" />
     <PackageReference Include="Microsoft.FeatureManagement" Version="4.8.0" />
     <PackageReference Include="Microsoft.FeatureManagement.AspNetCore" Version="4.8.0" />
-    <PackageReference Include="MiniDataProfiler" Version="2.0.0" />
-    <PackageReference Include="MiniDataProfiler.Listener.Logging" Version="2.0.0" />
-    <PackageReference Include="MiniDataProfiler.Listener.OpenTelemetry" Version="2.0.0" />
-    <PackageReference Include="MudBlazor" Version="9.14.0" />
+    <PackageReference Include="MiniDataProfiler" Version="2.1.0" />
+    <PackageReference Include="MiniDataProfiler.Listener.Logging" Version="2.1.0" />
+    <PackageReference Include="MiniDataProfiler.Listener.OpenTelemetry" Version="2.1.0" />
+    <PackageReference Include="MudBlazor" Version="9.15.0" />
     <PackageReference Include="NSwag.AspNetCore" Version="14.8.0" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
     <PackageReference Include="OpenTelemetry.Exporter.Prometheus.HttpListener" Version="1.21.0-beta.1" />
@@ -31,9 +33,9 @@
     <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
     <PackageReference Include="Serilog.Enrichers.Thread" Version="4.0.0" />
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
-    <PackageReference Include="Usa.Smart.Blazor" Version="3.0.0" />
+    <PackageReference Include="Usa.Smart.Blazor" Version="3.1.0" />
     <PackageReference Include="Usa.Smart.Core" Version="3.2.0" />
-    <PackageReference Include="Usa.Smart.Data.Accessor.Extensions.DependencyInjection" Version="3.1.0" />
+    <PackageReference Include="Usa.Smart.Data.Accessor.Extensions.DependencyInjection" Version="3.3.0" />
     <PackageReference Include="Usa.Smart.Mapper" Version="1.1.0" />
   </ItemGroup>
 
