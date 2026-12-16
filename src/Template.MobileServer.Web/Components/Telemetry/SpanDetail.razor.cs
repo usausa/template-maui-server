@@ -28,6 +28,8 @@ public sealed partial class SpanDetail
     [Parameter]
     public TelemetryResourceEntity? Resource { get; set; }
 
+    private string TypeText => Span.Type.Length > 0 ? Span.Type : "-";
+
     private Color StatusColor => Span.StatusCode switch
     {
         TelemetryStatusCode.Error => Color.Error,

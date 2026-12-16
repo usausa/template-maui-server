@@ -12,7 +12,8 @@ INSERT INTO Span (
     ResourceId,
     AttributesJson,
     EventsJson,
-    LinksJson
+    LinksJson,
+    Type
 ) VALUES (
     /*@ entity.TraceId */'',
     /*@ entity.SpanId */'',
@@ -27,6 +28,7 @@ INSERT INTO Span (
     /*@ entity.ResourceId */0,
     /*@ entity.AttributesJson */'',
     /*@ entity.EventsJson */NULL,
-    /*@ entity.LinksJson */NULL
+    /*@ entity.LinksJson */NULL,
+    /*@ entity.Type */''
 )
 ON CONFLICT (TraceId, SpanId) DO NOTHING

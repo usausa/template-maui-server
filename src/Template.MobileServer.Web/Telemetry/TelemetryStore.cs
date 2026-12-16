@@ -6,6 +6,8 @@ public sealed class TelemetryStore : IDisposable
 {
     private const string SchemaPath = "Assets/Data/TelemetrySchema.sql";
 
+    private static readonly string[] MigrationPaths = ["Assets/Data/TelemetryMigration.2.sql"];
+
     private readonly ConcurrentDictionary<string, Entry> entries = new(StringComparer.Ordinal);
 
     private TelemetryService TelemetryService { get; }
@@ -27,6 +29,20 @@ public sealed class TelemetryStore : IDisposable
 
     public IReadOnlyList<string> EnumerateDevices() => TelemetryService.EnumerateDevices();
 
+    public async ValueTask PrepareAsync(string terminalId)
+    {
+        var entry = GetEntry(terminalId);
+        await entry.Lock.WaitAsync();
+        try
+        {
+            await TelemetryService.PrepareAsync(terminalId, SchemaPath, MigrationPaths);
+        }
+        finally
+        {
+            entry.Lock.Release();
+        }
+    }
+
     public async ValueTask<TelemetrySaveResult> SaveAsync(TelemetryBatch batch)
     {
         var entry = GetEntry(batch.TerminalId);
@@ -35,7 +51,7 @@ public sealed class TelemetryStore : IDisposable
         {
             if (!entry.Loaded)
             {
-                await TelemetryService.PrepareAsync(batch.TerminalId, SchemaPath);
+                await TelemetryService.PrepareAsync(batch.TerminalId, SchemaPath, MigrationPaths);
                 var saved = await TelemetryService.QueryIdsAsync(batch.TerminalId);
                 entry.Add(saved.Resources, saved.Series);
                 entry.Loaded = true;

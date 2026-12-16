@@ -9,7 +9,11 @@ public sealed class TelemetryServiceTests : IDisposable
 {
     private const string TerminalId = "device-1";
 
-    private const string SchemaPath = "Assets/Data/TelemetrySchema.sql";
+    private const string FreshTerminalId = "device-2";
+
+    private const string ColumnsSql =
+        "SELECT group_concat(m.name || '.' || p.name || ' ' || p.type || ' ' || p.\"notnull\" || ' ' || ifnull(p.dflt_value, '-') || ' ' || p.pk, ', ') " +
+        "FROM sqlite_master AS m INNER JOIN pragma_table_info(m.name) AS p WHERE m.type = 'table'";
 
     private static readonly DateTimeOffset Now = new(2026, 9, 27, 12, 0, 0, TimeSpan.FromHours(9));
 
@@ -126,18 +130,38 @@ public sealed class TelemetryServiceTests : IDisposable
     public async Task PrepareCreatesSchema()
     {
         // Act
-        await storage.Service.PrepareAsync(TerminalId, SchemaPath);
+        await storage.Store.PrepareAsync(TerminalId);
 
         // Assert
-        Assert.Equal(1L, await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "PRAGMA user_version"));
+        Assert.Equal(2L, await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "PRAGMA user_version"));
         Assert.Equal(0L, await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "SELECT COUNT(*) FROM Log"));
+    }
+
+    [Fact]
+    public async Task PrepareMigratesSchema()
+    {
+        // Arrange
+        using var scope = storage.BeginScope(Now);
+        await storage.Store.SaveAsync(CreateBatch());
+        await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "ALTER TABLE Span DROP COLUMN Type; PRAGMA user_version = 1");
+        await storage.Store.PrepareAsync(FreshTerminalId);
+
+        // Act
+        await storage.Store.PrepareAsync(TerminalId);
+
+        // Assert
+        Assert.Equal(2L, await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "PRAGMA user_version"));
+        Assert.Equal(
+            await storage.QueryValueAsync(FreshTerminalId, static x => x.CommandText = ColumnsSql),
+            await storage.QueryValueAsync(TerminalId, static x => x.CommandText = ColumnsSql));
+        Assert.Equal(string.Empty, await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "SELECT Type FROM Span"));
     }
 
     [Fact]
     public async Task EnumerateDevicesSkipsInvalidTerminalId()
     {
         // Arrange
-        await storage.Service.PrepareAsync(TerminalId, SchemaPath);
+        await storage.Store.PrepareAsync(TerminalId);
         await File.WriteAllTextAsync(Path.Combine(storage.Root, new string('a', 65) + ".db"), string.Empty, TestContext.Current.CancellationToken);
 
         // Act
@@ -201,6 +225,7 @@ public sealed class TelemetryServiceTests : IDisposable
         Assert.Empty(later);
         Assert.NotNull(detail);
         Assert.Equal(["Navigate", "Load"], detail.Spans.Select(static x => x.Name));
+        Assert.All(detail.Spans, static x => Assert.Equal("http.client.request", x.Type));
         Assert.Empty(detail.Logs);
         Assert.Single(detail.Resources);
         Assert.Null(missing);
@@ -325,6 +350,7 @@ public sealed class TelemetryServiceTests : IDisposable
             StatusCode = statusCode,
             StatusMessage = string.Empty,
             ScopeName = "Template.MobileApp",
-            AttributesJson = "{}"
+            AttributesJson = "{}",
+            Type = "http.client.request"
         };
 }

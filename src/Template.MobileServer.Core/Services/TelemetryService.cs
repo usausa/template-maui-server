@@ -63,13 +63,23 @@ public sealed class TelemetryService
     // Save
     //--------------------------------------------------------------------------------
 
-    public async ValueTask PrepareAsync(string terminalId, string schemaPath)
+    public async ValueTask PrepareAsync(string terminalId, string schemaPath, IEnumerable<string> migrationPaths)
     {
         await using var con = await Provider.OpenAsync(terminalId);
-        if (await GenericAccessor.QueryUserVersionAsync(con) == 0)
+        var version = (int)await GenericAccessor.QueryUserVersionAsync(con);
+        if (version == 0)
         {
             var schema = await File.ReadAllTextAsync(schemaPath);
             await GenericAccessor.ExecuteSchemaAsync(con, schema);
+            return;
+        }
+
+        foreach (var path in migrationPaths.Skip(version - 1))
+        {
+            var migration = await File.ReadAllTextAsync(path);
+            await using var tx = await con.BeginTransactionAsync();
+            await GenericAccessor.ExecuteSchemaAsync(tx, migration);
+            await tx.CommitAsync();
         }
     }
 

@@ -106,6 +106,26 @@ public sealed class TelemetryDeviceRegistryTests : IDisposable
     }
 
     [Fact]
+    public async Task LoadMigratesFile()
+    {
+        // Arrange
+        await storage.PrepareDatabaseAsync();
+        using (storage.BeginScope(DateTimeOffset.Now))
+        {
+            await storage.Store.SaveAsync(CreateBatch());
+        }
+
+        await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "ALTER TABLE Span DROP COLUMN Type; PRAGMA user_version = 1");
+
+        // Act
+        await storage.Registry.LoadAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Single(storage.Registry.Devices);
+        Assert.Equal(2L, await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "PRAGMA user_version"));
+    }
+
+    [Fact]
     public async Task DeleteRemovesRegistrationAndFile()
     {
         // Arrange

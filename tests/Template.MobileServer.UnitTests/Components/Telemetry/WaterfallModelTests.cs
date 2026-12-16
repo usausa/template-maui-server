@@ -79,6 +79,7 @@ public sealed class WaterfallModelTests
             StatusCode = TelemetryStatusCode.Unset,
             StatusMessage = string.Empty,
             ScopeName = "Template.MobileApp",
-            AttributesJson = "{}"
+            AttributesJson = "{}",
+            Type = string.Empty
         };
 }

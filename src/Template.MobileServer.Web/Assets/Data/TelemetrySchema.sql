@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS Span (
     AttributesJson        TEXT     NOT NULL,
     EventsJson            TEXT,
     LinksJson             TEXT,
+    Type                  TEXT     NOT NULL DEFAULT '',
     PRIMARY KEY (TraceId, SpanId)
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS IX_Span_StartTimeUnixNano ON Span (StartTimeUnixNano);
@@ -100,4 +101,4 @@ CREATE TABLE IF NOT EXISTS Log (
 );
 CREATE INDEX IF NOT EXISTS IX_Log_TraceId ON Log (TraceId) WHERE TraceId <> '';
 
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;

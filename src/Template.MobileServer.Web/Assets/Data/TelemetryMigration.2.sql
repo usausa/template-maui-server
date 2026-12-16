@@ -1,0 +1,3 @@
+ALTER TABLE Span ADD COLUMN Type TEXT NOT NULL DEFAULT '';
+
+PRAGMA user_version = 2;

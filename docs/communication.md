@@ -26,9 +26,9 @@
 
 ## 📈 テレメトリの受信(OTLP)
 
-- 受信口(OTLP 仕様 1.11.1、認証なし): OTLP/HTTP = `Telemetry/OtlpHttpEndpoints.cs` の `POST /v1/traces` / `/v1/metrics` / `/v1/logs`(4318 だけ)、OTLP/gRPC = `Telemetry/OtlpTraceHandler.cs` / `OtlpMetricsHandler.cs` / `OtlpLogsHandler.cs` の `Export`(4317 だけ)。受信の処理は共通の `Telemetry/OtlpReceiver.cs`
+- 受信口(OTLP 仕様 1.12.0、認証なし): OTLP/HTTP = `Telemetry/OtlpHttpEndpoints.cs` の `POST /v1/traces` / `/v1/metrics` / `/v1/logs`(4318 だけ)、OTLP/gRPC = `Telemetry/OtlpTraceHandler.cs` / `OtlpMetricsHandler.cs` / `OtlpLogsHandler.cs` の `Export`(4317 だけ)。受信の処理は共通の `Telemetry/OtlpReceiver.cs`
 - 端末は OTLP/HTTP で送る。送信先は `http://<サーバー>:4318/`(QR の `OtelEndPoint`。端末がシグナルごとの `v1/traces` などを付ける)
-- 受信した内容は端末ごとの SQLite ファイル `<TelemetryStorage:Root>/<端末 ID>.db` に保存する(既定の `Root` は実行フォルダーの `telemetry`)。端末は Resource の `app.installation.id`(端末 ID。英数字・`-`・`_` の 64 文字以内)。スキーマは `Assets/Data/TelemetrySchema.sql`(WAL。端末ごとにプロセスで最初の保存の前に `user_version` で確かめる)。1 回の Export の 1 端末分を 1 トランザクションで保存し、送り直しで同じ内容(スパンの ID、系列と時刻、ログの時刻と内容のハッシュ)が届いても 1 件にする
+- 受信した内容は端末ごとの SQLite ファイル `<TelemetryStorage:Root>/<端末 ID>.db` に保存する(既定の `Root` は実行フォルダーの `telemetry`)。端末は Resource の `app.installation.id`(端末 ID。英数字・`-`・`_` の 64 文字以内)。スキーマは `Assets/Data/TelemetrySchema.sql`(WAL)。版は `user_version` で、古い版のファイルには版を 1 つ上げる `Assets/Data/TelemetryMigration.<版>.sql` を順に当てる(版ごとに 1 トランザクション)。版は起動の時に全端末のファイルで、受信では端末ごとにプロセスで最初の保存の前に確かめる。1 回の Export の 1 端末分を 1 トランザクションで保存し、送り直しで同じ内容(スパンの ID、系列と時刻、ログの時刻と内容のハッシュ)が届いても 1 件にする
 - 端末を識別できないリソース、ID の長さが違うスパン、時刻の無い点とログは保存せず、`partial_success` の拒否件数と理由で返す。保存の失敗(DB・I/O)は HTTP = 503、gRPC = `UNAVAILABLE`(端末は送り直す)。HTTP は `Content-Type: application/x-protobuf` だけ受け(メディアタイプで比べ、パラメーターは見ない。JSON は 415)、`Content-Encoding: gzip` の本文は展開する(壊れた本文は 400)。gRPC の gzip は gRPC の既定で展開する
 - HTTP の 4xx・5xx の本文は `google.rpc.Status`(`message` に理由。400 は `details` に `BadRequest`)で、`Content-Type` は `application/x-protobuf`(JSON の要求への 415 は `application/json`)。想定外の例外も 500 の `Status` で返す(`Telemetry/OtlpExceptionHandler.cs`)
 - 不正な UTF-8 の文字列を含む要求は読めず、要求全体を断る(HTTP = 400、gRPC = `UNKNOWN`。どちらも端末は送り直さない)。gRPC の読めない要求は `UNKNOWN` で、サーバーのログにスタックトレース付きの誤りが出る

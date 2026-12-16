@@ -48,7 +48,8 @@ public sealed class OtlpMapperTests
             EndTimeUnixNano = 3_000,
             Status = new Status { Code = Status.Types.StatusCode.Error, Message = "failed" },
             Attributes = { new KeyValue { Key = "count", Value = new AnyValue { IntValue = 2 } } },
-            Events = { new Span.Types.Event { TimeUnixNano = 2_000, Name = "exception" } }
+            Events = { new Span.Types.Event { TimeUnixNano = 2_000, Name = "exception" } },
+            Type = "http.client.request"
         };
         var invalid = new Span { TraceId = CreateId(4, 0x01), SpanId = CreateId(8, 0x02), Name = "invalid" };
 
@@ -68,6 +69,7 @@ public sealed class OtlpMapperTests
         Assert.Equal("{\"count\":2}", entity.AttributesJson);
         Assert.Equal("[{\"time\":2000,\"name\":\"exception\",\"attributes\":{}}]", entity.EventsJson);
         Assert.Null(entity.LinksJson);
+        Assert.Equal("http.client.request", entity.Type);
     }
 
     [Fact]

@@ -32,4 +32,6 @@ public sealed class TelemetrySpanEntity
     public string? EventsJson { get; set; }
 
     public string? LinksJson { get; set; }
+
+    public string Type { get; set; } = default!;
 }

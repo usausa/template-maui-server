@@ -93,7 +93,8 @@ public static class OtlpMapper
                     ScopeName = scopeName,
                     AttributesJson = ToJson(span.Attributes),
                     EventsJson = span.Events.Count > 0 ? ToJson(writer => WriteEvents(writer, span.Events)) : null,
-                    LinksJson = span.Links.Count > 0 ? ToJson(writer => WriteLinks(writer, span.Links)) : null
+                    LinksJson = span.Links.Count > 0 ? ToJson(writer => WriteLinks(writer, span.Links)) : null,
+                    Type = span.Type
                 });
             }
         }

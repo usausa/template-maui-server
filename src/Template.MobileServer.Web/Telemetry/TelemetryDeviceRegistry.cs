@@ -159,6 +159,7 @@ public sealed class TelemetryDeviceRegistry
             TelemetryDeviceSummaryResult? summary;
             try
             {
+                await Store.PrepareAsync(terminalId);
                 summary = await TelemetryService.QuerySummaryAsync(terminalId, LatestNames, since, ErrorLimit, cancellationToken);
             }
             catch (Exception ex) when (OtlpReceiver.IsStorageError(ex))

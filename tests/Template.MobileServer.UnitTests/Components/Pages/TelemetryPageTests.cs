@@ -86,6 +86,7 @@ public sealed class TelemetryPageTests : MudBlazorTestBase
         await cut.WaitForAssertionAsync(() => Assert.Equal(2, cut.FindAll(".waterfall-row:not(.waterfall-head)").Count));
         Assert.Contains("TelemetryTest", Assert.Single(cut.FindAll("tr.trace-row")).TextContent, StringComparison.Ordinal);
         Assert.Contains("TelemetryTest", cut.Find(".span-detail-name").TextContent, StringComparison.Ordinal);
+        Assert.Contains("http.client.request", cut.Find(".span-detail").TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -190,7 +191,8 @@ public sealed class TelemetryPageTests : MudBlazorTestBase
             StatusCode = TelemetryStatusCode.Unset,
             StatusMessage = string.Empty,
             ScopeName = "Template.MobileApp",
-            AttributesJson = "{}"
+            AttributesJson = "{}",
+            Type = "http.client.request"
         };
 
     private static TelemetryMetric CreateMetric(string name, string kind, string unit, long time, double value)
