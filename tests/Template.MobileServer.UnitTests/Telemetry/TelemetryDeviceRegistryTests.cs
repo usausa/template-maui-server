@@ -1,5 +1,7 @@
 namespace Template.MobileServer.Telemetry;
 
+using Microsoft.Data.Sqlite;
+
 using Template.MobileServer.Domain.Consts;
 using Template.MobileServer.Models.Entity;
 using Template.MobileServer.Models.Parameters;
@@ -116,6 +118,7 @@ public sealed class TelemetryDeviceRegistryTests : IDisposable
         }
 
         await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "ALTER TABLE Span DROP COLUMN Type; PRAGMA user_version = 1");
+        SqliteConnection.ClearAllPools();
 
         // Act
         await storage.Registry.LoadAsync(TestContext.Current.CancellationToken);

@@ -1,5 +1,7 @@
 namespace Template.MobileServer.Services;
 
+using Microsoft.Data.Sqlite;
+
 using Template.MobileServer.Domain.Consts;
 using Template.MobileServer.Models.Entity;
 using Template.MobileServer.Models.Parameters;
@@ -144,6 +146,7 @@ public sealed class TelemetryServiceTests : IDisposable
         using var scope = storage.BeginScope(Now);
         await storage.Store.SaveAsync(CreateBatch());
         await storage.QueryValueAsync(TerminalId, static x => x.CommandText = "ALTER TABLE Span DROP COLUMN Type; PRAGMA user_version = 1");
+        SqliteConnection.ClearAllPools();
         await storage.Store.PrepareAsync(FreshTerminalId);
 
         // Act
