@@ -17,7 +17,7 @@ public sealed partial class DataAccessor
     [Query]
     public partial ValueTask<List<DataEntity>> QueryAllAsync(CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<DataEntity?> QueryAsync(long id);
 
     //--------------------------------------------------------------------------------
@@ -25,7 +25,7 @@ public sealed partial class DataAccessor
     //--------------------------------------------------------------------------------
 
     [ExecuteScalar]
-    public partial ValueTask<long> InsertAsync(string name, int value, DateTime createdAt);
+    public partial ValueTask<long> InsertAsync(DataEntity entity);
 
     [Execute]
     public partial ValueTask<int> UpdateAsync(DataEntity entity);

@@ -6,11 +6,11 @@ INSERT INTO Device (
     IsEnabled,
     RegisteredAt
 ) VALUES (
-    /*@ terminalId */'',
-    /*@ name */'',
-    /*@ groupName */NULL,
-    /*@ note */NULL,
-    /*@ isEnabled */1,
-    /*@ registeredAt */''
+    /*@ TerminalId */'',
+    /*@ Name */'',
+    /*@ GroupName */NULL,
+    /*@ Note */NULL,
+    /*@ IsEnabled */1,
+    /*@ RegisteredAt */''
 )
 ON CONFLICT (TerminalId) DO NOTHING

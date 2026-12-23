@@ -66,7 +66,7 @@ public sealed class DataService
         try
         {
             entity.CreatedAt = context.Now.UtcDateTime;
-            entity.Id = await DataAccessor.InsertAsync(entity.Name, entity.Value, entity.CreatedAt);
+            entity.Id = await DataAccessor.InsertAsync(entity);
             return DataWriteStatus.Success;
         }
         catch (DbException ex) when (Dialect.IsDuplicate(ex))

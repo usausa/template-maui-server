@@ -12,18 +12,18 @@ INSERT INTO Log (
     AttributesJson,
     Hash
 ) VALUES (
-    /*@ entity.TimeUnixNano */0,
-    /*@ entity.ObservedTimeUnixNano */0,
-    /*@ entity.SeverityNumber */0,
-    /*@ entity.SeverityText */'',
-    /*@ entity.EventName */'',
-    /*@ entity.Body */'',
-    /*@ entity.TraceId */'',
-    /*@ entity.SpanId */'',
-    /*@ entity.ScopeName */'',
-    /*@ entity.ResourceId */0,
-    /*@ entity.AttributesJson */'',
-    /*@ entity.Hash */0
+    /*@ TimeUnixNano */0,
+    /*@ ObservedTimeUnixNano */0,
+    /*@ SeverityNumber */0,
+    /*@ SeverityText */'',
+    /*@ EventName */'',
+    /*@ Body */'',
+    /*@ TraceId */'',
+    /*@ SpanId */'',
+    /*@ ScopeName */'',
+    /*@ ResourceId */0,
+    /*@ AttributesJson */'',
+    /*@ Hash */0
 )
 ON CONFLICT (TimeUnixNano, Hash) DO NOTHING
 RETURNING

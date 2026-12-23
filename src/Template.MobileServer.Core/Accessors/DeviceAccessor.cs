@@ -11,7 +11,7 @@ public sealed partial class DeviceAccessor
     [Query]
     public partial ValueTask<List<DeviceEntity>> QueryAllAsync(CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(DeviceEntity))]
     public partial ValueTask<DeviceEntity?> QueryAsync(string terminalId);
 
@@ -20,12 +20,12 @@ public sealed partial class DeviceAccessor
     //--------------------------------------------------------------------------------
 
     [Execute]
-    public partial ValueTask<int> InsertAsync(string terminalId, string name, string? groupName, string? note, bool isEnabled, DateTime registeredAt);
+    public partial ValueTask<int> InsertAsync(DeviceEntity entity);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<DeviceEntity?> UpdateAsync(DeviceEntity entity);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     public partial ValueTask<DeviceEntity?> UpdateNameAsync(string terminalId, string name);
 
     [Execute]

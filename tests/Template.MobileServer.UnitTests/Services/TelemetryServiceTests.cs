@@ -249,6 +249,7 @@ public sealed class TelemetryServiceTests : IDisposable
         var errors = await storage.Service.QueryLogListAsync(TerminalId, new TelemetryLogQuery { Severity = 17, Limit = 10 }, TestContext.Current.CancellationToken);
         var body = await storage.Service.QueryLogListAsync(TerminalId, new TelemetryLogQuery { Body = "ONE", Limit = 10 }, TestContext.Current.CancellationToken);
         var trace = await storage.Service.QueryLogListAsync(TerminalId, new TelemetryLogQuery { TraceId = TraceId, Limit = 10 }, TestContext.Current.CancellationToken);
+        var emptyTrace = await storage.Service.QueryLogListAsync(TerminalId, new TelemetryLogQuery { TraceId = string.Empty, Limit = 10 }, TestContext.Current.CancellationToken);
         var first = await storage.Service.QueryLogListAsync(TerminalId, new TelemetryLogQuery { Limit = 2 }, TestContext.Current.CancellationToken);
         var next = await storage.Service.QueryLogListAsync(TerminalId, new TelemetryLogQuery { BeforeTime = first[^1].TimeUnixNano, BeforeId = first[^1].Id, Limit = 2 }, TestContext.Current.CancellationToken);
 
@@ -257,6 +258,7 @@ public sealed class TelemetryServiceTests : IDisposable
         Assert.Equal(2, errors.Count);
         Assert.Equal("error one", Assert.Single(body).Body);
         Assert.Equal("error one", Assert.Single(trace).Body);
+        Assert.Equal(["crash", "error one", "warning"], emptyTrace.Select(static x => x.Body));
         Assert.Equal(["crash", "error one"], first.Select(static x => x.Body));
         Assert.Equal("warning", Assert.Single(next).Body);
         Assert.NotNull(await storage.Service.QueryResourceAsync(TerminalId, all[0].ResourceId));

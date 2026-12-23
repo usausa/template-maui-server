@@ -5,11 +5,11 @@ INSERT INTO Resource (
     AttributesJson,
     FirstSeenAt
 ) VALUES (
-    /*@ entity.Hash */'',
-    /*@ entity.ServiceInstanceId */'',
-    /*@ entity.ServiceVersion */'',
-    /*@ entity.AttributesJson */'',
-    /*@ entity.FirstSeenAt */0
+    /*@ Hash */'',
+    /*@ ServiceInstanceId */'',
+    /*@ ServiceVersion */'',
+    /*@ AttributesJson */'',
+    /*@ FirstSeenAt */0
 )
 RETURNING
     Id

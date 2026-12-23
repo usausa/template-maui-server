@@ -10,7 +10,7 @@ FROM
     Device
 WHERE
     IsEnabled = 1
-/*% if (terminalId != null) { */
+/*% if (IsNotNull(terminalId)) { */
     AND TerminalId = /*@ terminalId */''
 /*% } */
 ORDER BY

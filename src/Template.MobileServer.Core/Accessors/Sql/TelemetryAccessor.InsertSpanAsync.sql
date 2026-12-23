@@ -15,20 +15,20 @@ INSERT INTO Span (
     LinksJson,
     Type
 ) VALUES (
-    /*@ entity.TraceId */'',
-    /*@ entity.SpanId */'',
-    /*@ entity.ParentSpanId */'',
-    /*@ entity.Name */'',
-    /*@ entity.Kind */'Internal',
-    /*@ entity.StartTimeUnixNano */0,
-    /*@ entity.EndTimeUnixNano */0,
-    /*@ entity.StatusCode */'Unset',
-    /*@ entity.StatusMessage */'',
-    /*@ entity.ScopeName */'',
-    /*@ entity.ResourceId */0,
-    /*@ entity.AttributesJson */'',
-    /*@ entity.EventsJson */NULL,
-    /*@ entity.LinksJson */NULL,
-    /*@ entity.Type */''
+    /*@ TraceId */'',
+    /*@ SpanId */'',
+    /*@ ParentSpanId */'',
+    /*@ Name */'',
+    /*@ Kind */'Internal',
+    /*@ StartTimeUnixNano */0,
+    /*@ EndTimeUnixNano */0,
+    /*@ StatusCode */'Unset',
+    /*@ StatusMessage */'',
+    /*@ ScopeName */'',
+    /*@ ResourceId */0,
+    /*@ AttributesJson */'',
+    /*@ EventsJson */NULL,
+    /*@ LinksJson */NULL,
+    /*@ Type */''
 )
 ON CONFLICT (TraceId, SpanId) DO NOTHING

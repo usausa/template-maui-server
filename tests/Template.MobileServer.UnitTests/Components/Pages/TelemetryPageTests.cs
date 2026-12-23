@@ -118,6 +118,30 @@ public sealed class TelemetryPageTests : MudBlazorTestBase
         await cut.WaitForAssertionAsync(() => Assert.Contains("crashed", cut.FindAll("tr.log-row")[0].TextContent, StringComparison.Ordinal), TimeSpan.FromSeconds(5));
     }
 
+    [Fact]
+    public async Task LogsTabIgnoresEmptyTrace()
+    {
+        // Arrange
+        using var storage = new TelemetryTestStorage();
+        await PrepareAsync(storage);
+        using (storage.BeginScope(DateTimeOffset.Now))
+        {
+            var batch = CreateBatch(0.3);
+            var log = CreateLog(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1_000_000, TelemetrySeverity.Info, "traced", "{}");
+            log.TraceId = TraceId;
+            batch.Logs.Add(log);
+            await storage.Store.SaveAsync(batch);
+        }
+
+        // Act
+        Services.GetRequiredService<NavigationManager>().NavigateTo($"telemetry/{TerminalId}?tab=logs&trace=");
+        var cut = Render<TelemetryPage>(parameters => parameters.Add(static x => x.TerminalId, TerminalId));
+
+        // Assert
+        await cut.WaitForAssertionAsync(() => Assert.Equal(3, cut.FindAll("tr.log-row").Count));
+        Assert.Empty(cut.FindAll(".trace-filter"));
+    }
+
     private async Task PrepareAsync(TelemetryTestStorage storage)
     {
         var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 1_000_000;

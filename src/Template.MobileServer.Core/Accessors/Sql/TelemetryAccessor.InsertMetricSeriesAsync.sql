@@ -7,13 +7,13 @@ INSERT INTO MetricSeries (
     IsMonotonic,
     AttributesJson
 ) VALUES (
-    /*@ entity.Name */'',
-    /*@ entity.ScopeName */'',
-    /*@ entity.Unit */'',
-    /*@ entity.Kind */'Gauge',
-    /*@ entity.Temporality */'Unspecified',
-    /*@ entity.IsMonotonic */0,
-    /*@ entity.AttributesJson */''
+    /*@ Name */'',
+    /*@ ScopeName */'',
+    /*@ Unit */'',
+    /*@ Kind */'Gauge',
+    /*@ Temporality */'Unspecified',
+    /*@ IsMonotonic */0,
+    /*@ AttributesJson */''
 )
 RETURNING
     Id

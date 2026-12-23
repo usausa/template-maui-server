@@ -11,7 +11,7 @@ public sealed partial class TelemetryAccessor
     [Execute]
     public partial ValueTask<int> UpsertDeviceInfoAsync(DbTransaction tx, TelemetryDeviceInfoEntity entity);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(TelemetryDeviceInfoEntity))]
     public partial ValueTask<TelemetryDeviceInfoEntity?> QueryDeviceInfoAsync(DbConnection con, string terminalId);
 
@@ -25,7 +25,7 @@ public sealed partial class TelemetryAccessor
     [Query]
     public partial ValueTask<List<TelemetryResourceEntity>> QueryResourceListAsync(DbTransaction tx, IEnumerable<long> ids, CancellationToken cancellationToken);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(TelemetryResourceEntity))]
     public partial ValueTask<TelemetryResourceEntity?> QueryResourceAsync(DbConnection con, long id);
 
@@ -61,7 +61,7 @@ public sealed partial class TelemetryAccessor
     [Execute]
     public partial ValueTask<int> UpsertTraceAsync(DbTransaction tx, string traceId);
 
-    [QueryFirst]
+    [QueryFirstOrDefault]
     [SelectSingle(typeof(TelemetryTraceEntity))]
     public partial ValueTask<TelemetryTraceEntity?> QueryTraceAsync(DbTransaction tx, string traceId);
 

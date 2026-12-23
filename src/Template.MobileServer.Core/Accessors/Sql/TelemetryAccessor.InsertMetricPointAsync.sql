@@ -9,14 +9,14 @@ INSERT INTO MetricPoint (
     Max,
     Detail
 ) VALUES (
-    /*@ entity.SeriesId */0,
-    /*@ entity.TimeUnixNano */0,
-    /*@ entity.StartTimeUnixNano */0,
-    /*@ entity.Value */NULL,
-    /*@ entity.Count */NULL,
-    /*@ entity.Sum */NULL,
-    /*@ entity.Min */NULL,
-    /*@ entity.Max */NULL,
-    /*@ entity.Detail */NULL
+    /*@ SeriesId */0,
+    /*@ TimeUnixNano */0,
+    /*@ StartTimeUnixNano */0,
+    /*@ Value */NULL,
+    /*@ Count */NULL,
+    /*@ Sum */NULL,
+    /*@ Min */NULL,
+    /*@ Max */NULL,
+    /*@ Detail */NULL
 )
 ON CONFLICT (SeriesId, TimeUnixNano) DO NOTHING

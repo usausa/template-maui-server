@@ -237,6 +237,7 @@ public sealed partial class TelemetryPage
     {
         range = TelemetryRange.Find(RangeKey);
         level = TelemetryLogLevel.Find(LevelKey);
+        TraceId = String.IsNullOrEmpty(TraceId) ? null : TraceId;
         LoadDevices();
         if (TerminalId != loadedTerminalId)
         {

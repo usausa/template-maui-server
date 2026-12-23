@@ -3,9 +3,9 @@ INSERT INTO Data (
     Value,
     CreatedAt
 ) VALUES (
-    /*@ name */'',
-    /*@ value */0,
-    /*@ createdAt */''
+    /*@ Name */'',
+    /*@ Value */0,
+    /*@ CreatedAt */''
 )
 RETURNING
     Id

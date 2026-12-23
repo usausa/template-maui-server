@@ -7,7 +7,7 @@ WHERE
 /*% if (errorOnly) { */
     AND ErrorCount > 0
 /*% } */
-/*% if (name != null) { */
+/*% if (IsNotNull(name)) { */
     AND RootName LIKE /*@ name */'' ESCAPE '\'
 /*% } */
 ORDER BY

@@ -43,7 +43,7 @@ public sealed class DeviceService
         var context = ContextProvider.Current;
 
         entity.RegisteredAt = context.Now.UtcDateTime;
-        var rows = await DeviceAccessor.InsertAsync(entity.TerminalId, entity.Name, entity.GroupName, entity.Note, entity.IsEnabled, entity.RegisteredAt);
+        var rows = await DeviceAccessor.InsertAsync(entity);
         return rows > 0 ? DataWriteStatus.Success : DataWriteStatus.Duplicate;
     }
 

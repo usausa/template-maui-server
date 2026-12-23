@@ -4,6 +4,6 @@ FROM
     Data
 WHERE
     1 = 1
-/*% if (name != null) { */
+/*% if (IsNotNull(name)) { */
     AND Name LIKE /*@ name */'' ESCAPE '\'
 /*% } */
