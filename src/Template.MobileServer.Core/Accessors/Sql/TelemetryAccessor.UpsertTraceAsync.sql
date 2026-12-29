@@ -8,7 +8,9 @@ INSERT INTO Trace (
 )
 SELECT
     TraceId,
-    COALESCE(MAX(CASE WHEN ParentSpanId = '' THEN Name END), (SELECT Name FROM Span WHERE TraceId = /*@ traceId */'' ORDER BY StartTimeUnixNano LIMIT 1)),
+    COALESCE(
+        MAX(CASE WHEN ParentSpanId = '' THEN Name END),
+        (SELECT Name FROM Span WHERE TraceId = /*@ traceId */'' ORDER BY StartTimeUnixNano LIMIT 1)),
     MIN(StartTimeUnixNano),
     MAX(EndTimeUnixNano),
     COUNT(*),
