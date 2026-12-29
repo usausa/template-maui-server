@@ -19,9 +19,8 @@
   "breakCase": "ifWritten",
   "breakParentheses": "ifWritten",
   "functionClosePosition": "sameLine",
-  "parenthesisContentPosition": "sameLine",
-  "parenthesisClosePosition": "sameLine",
-  "alignParenthesisContent": true,
+  "parenthesisContentPosition": "ifMultiple",
+  "parenthesisClosePosition": "ifWritten",
 
   // INSERT
   "maxInsertLineLength": 80,
