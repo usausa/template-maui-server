@@ -12,4 +12,5 @@ WHERE
 /*% } */
 ORDER BY
     StartTimeUnixNano DESC
-LIMIT /*@ limit */100
+LIMIT
+    /*@ limit */100

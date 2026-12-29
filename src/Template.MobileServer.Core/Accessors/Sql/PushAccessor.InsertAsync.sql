@@ -5,7 +5,10 @@ INSERT INTO PushMessage (
     CreatedAt
 )
 SELECT
-    TerminalId, /*@ title */'', /*@ body */'', /*@ createdAt */''
+    TerminalId,
+    /*@ title */'',
+    /*@ body */'',
+    /*@ createdAt */''
 FROM
     Device
 WHERE

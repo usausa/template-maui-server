@@ -13,4 +13,7 @@ ORDER BY
 /*% } else { */
     /*# sort */Id
 /*% } */
-LIMIT /*@ limit */20 OFFSET /*@ offset */0
+LIMIT
+    /*@ limit */20
+OFFSET
+    /*@ offset */0

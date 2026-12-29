@@ -5,7 +5,8 @@ SELECT
     T1.Value
 FROM
     MetricSeries T
-    JOIN MetricPoint T1 ON T1.SeriesId = T.Id
+JOIN MetricPoint T1 ON
+    T1.SeriesId = T.Id
 WHERE
     T.Name IN /*@ names */('')
     AND T1.TimeUnixNano = (

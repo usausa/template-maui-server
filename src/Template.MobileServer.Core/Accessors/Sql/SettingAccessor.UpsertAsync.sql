@@ -5,7 +5,8 @@ INSERT INTO Setting (
 ) VALUES (
     /*@ key */'',
     /*@ value */'',
-    /*@ updatedAt */'')
+    /*@ updatedAt */''
+)
 ON CONFLICT (Key) DO UPDATE SET
     Value = excluded.Value,
     UpdatedAt = excluded.UpdatedAt

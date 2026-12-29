@@ -17,4 +17,5 @@ WHERE
 ORDER BY
     TimeUnixNano DESC,
     Id DESC
-LIMIT /*@ limit */100
+LIMIT
+    /*@ limit */100

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/usausa/vsext-format-sql/main/schemas/format-sql.schema.json",
+
+  // Common
+  "indentSize": 4,
+  "maxLineLength": 120,
+  "maxInsertLineLength": 80,
+
+  // Clauses
+  "clauseBodyPosition": "nextLine",
+  "limitValuePosition": "nextLine",
+
+  // Joins
+  "breakJoinConditions": "always",
+  "joinOnPosition": "trailing",
+
+  // INSERT
+  "breakInsertStatements": "ifLong",
+  "breakInsertLists": "always",
+  "breakInsertMultiRowColumns": "never",
+
+  // Subqueries, parentheses and CASE
+  "breakSubqueries": "ifWritten",
+  "breakCase": "ifWritten",
+  "breakParentheses": "ifWritten",
+  "parenthesisContentPosition": "sameLine",
+  "parenthesisClosePosition": "sameLine",
+  "alignParenthesisContent": true,
+  "derivedTableClosePosition": "inner",
+
+  // Tables
+  "alignColumnDefinitions": true
+}

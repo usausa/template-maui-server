@@ -10,9 +10,9 @@ CREATE TABLE IF NOT EXISTS Data (
 );
 
 CREATE TABLE IF NOT EXISTS Setting (
-    Key        TEXT     NOT NULL,
-    Value      TEXT     NOT NULL,
-    UpdatedAt  TEXT     NOT NULL,
+    Key        TEXT  NOT NULL,
+    Value      TEXT  NOT NULL,
+    UpdatedAt  TEXT  NOT NULL,
     PRIMARY KEY (Key)
 );
 

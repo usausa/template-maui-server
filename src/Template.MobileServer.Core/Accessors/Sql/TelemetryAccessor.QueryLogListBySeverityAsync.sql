@@ -6,4 +6,5 @@ WHERE
     SeverityNumber >= /*@ severity */17
 ORDER BY
     TimeUnixNano DESC
-LIMIT /*@ limit */20
+LIMIT
+    /*@ limit */20

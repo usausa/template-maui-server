@@ -1,4 +1,5 @@
 SELECT
-    Id, Hash
+    Id,
+    Hash
 FROM
     Resource

@@ -1,8 +1,24 @@
-INSERT INTO
-    DeviceInfo
-    (TerminalId, Manufacturer, Model, OsName, OsVersion, ServiceName, ServiceVersion, FirstReceivedAt, LastReceivedAt)
-VALUES
-    (/*@ TerminalId */'', /*@ Manufacturer */'', /*@ Model */'', /*@ OsName */'', /*@ OsVersion */'', /*@ ServiceName */'', /*@ ServiceVersion */'', /*@ FirstReceivedAt */0, /*@ LastReceivedAt */0)
+INSERT INTO DeviceInfo (
+    TerminalId,
+    Manufacturer,
+    Model,
+    OsName,
+    OsVersion,
+    ServiceName,
+    ServiceVersion,
+    FirstReceivedAt,
+    LastReceivedAt
+) VALUES (
+    /*@ TerminalId */'',
+    /*@ Manufacturer */'',
+    /*@ Model */'',
+    /*@ OsName */'',
+    /*@ OsVersion */'',
+    /*@ ServiceName */'',
+    /*@ ServiceVersion */'',
+    /*@ FirstReceivedAt */0,
+    /*@ LastReceivedAt */0
+)
 ON CONFLICT (TerminalId) DO UPDATE SET
     Manufacturer = excluded.Manufacturer,
     Model = excluded.Model,
