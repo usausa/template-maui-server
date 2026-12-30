@@ -16,11 +16,12 @@
   // Subqueries, CASE and parentheses
   "breakSubqueries": "ifWritten",
   "derivedTableClosePosition": "inner",
-  "breakCase": "ifWritten",
+  "breakCaseExpressions": "ifWritten",
   "breakParentheses": "ifWritten",
-  "functionClosePosition": "sameLine",
-  "parenthesisContentPosition": "ifMultiple",
-  "parenthesisClosePosition": "ifWritten",
+  "functionArgumentsClosePosition": "sameLine",
+  "conditionParenthesisContentPosition": "ifWritten",
+  "conditionParenthesisClosePosition": "ifWritten",
+  "alignConditionParenthesisContent": true,
 
   // INSERT
   "maxInsertLineLength": 80,
