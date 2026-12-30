@@ -18,7 +18,7 @@
   "derivedTableClosePosition": "inner",
   "breakCaseExpressions": "ifWritten",
   "breakParentheses": "ifWritten",
-  "functionArgumentsClosePosition": "sameLine",
+  "functionArgumentsClosePosition": "ifWritten",
   "conditionParenthesisContentPosition": "ifWritten",
   "conditionParenthesisClosePosition": "ifWritten",
   "alignConditionParenthesisContent": true,
