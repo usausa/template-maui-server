@@ -26,7 +26,6 @@ public static class OtlpMapper
     private const int TraceIdLength = 16;
     private const int SpanIdLength = 8;
 
-    // DataPointFlags.NO_RECORDED_VALUE
     private const uint NoRecordedValue = 1;
 
     private static readonly JsonWriterOptions WriterOptions = new() { Encoder = JavaScriptEncoder.Create(UnicodeRanges.All) };

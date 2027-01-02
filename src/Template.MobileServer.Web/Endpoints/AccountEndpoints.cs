@@ -41,7 +41,6 @@ public static class AccountEndpoints
     // Login
     //--------------------------------------------------------------------------------
 
-    // [MEMO] Dummy login
     private static Ok<AccountLoginResponse> HandleLogin(
         AccountLoginRequest request,
         JwtTokenProvider tokenProvider) =>
